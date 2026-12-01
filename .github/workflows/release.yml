@@ -1,0 +1,64 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      LLVM_MINGW_VERSION: '20260616'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Same toolchain as a local build (winget MartinStorsjo.LLVM-MinGW.UCRT).
+      - name: Install LLVM-MinGW
+        shell: pwsh
+        run: |
+          $name = "llvm-mingw-$env:LLVM_MINGW_VERSION-ucrt-x86_64"
+          $url = "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW_VERSION/$name.zip"
+          Invoke-WebRequest $url -OutFile "$env:RUNNER_TEMP\llvm-mingw.zip"
+          Expand-Archive "$env:RUNNER_TEMP\llvm-mingw.zip" -DestinationPath "$env:RUNNER_TEMP"
+          "LLVM_MINGW_BIN=$env:RUNNER_TEMP\$name\bin" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build and package
+        shell: pwsh
+        run: |
+          ./build.ps1 -Package
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Check version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          if (-not (Test-Path "release/Nakhla-Crosshair-$v-win64.zip")) {
+            Write-Error "Tag $v does not match <Version> in ui/NakhlaCrosshair.csproj"; exit 1
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nakhla-crosshair
+          path: release/*
+
+      - name: Upload to GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "Nakhla Crosshair $tag" --notes-file .github/release-notes.md
+          }
+          gh release upload $tag (Get-ChildItem release -File).FullName --clobber

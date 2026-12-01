@@ -1,5 +1,6 @@
 # Build output
 dist/
+release/
 *.exe
 *.o
 *.obj
@@ -15,5 +16,5 @@ obj/
 *.suo
 
 # Local settings written at runtime. config.ini in the repo is the seed used for
-# portable builds; installed builds keep theirs in %APPDATA%\Blazma.
+# portable builds; installed builds keep theirs in %APPDATA%\Nakhla Crosshair.
 trace.log

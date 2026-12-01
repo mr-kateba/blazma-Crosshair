@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text;
 using Avalonia.Media;
-using Blazma.Localization;
-using Blazma.Models;
+using Nakhla.Localization;
+using Nakhla.Models;
 
-namespace Blazma.Services;
+namespace Nakhla.Services;
 
 /// <summary>
 /// Reads and writes config.ini in exactly the format src/Config.cpp expects.
@@ -30,10 +30,49 @@ public sealed class ConfigService
         var portable = Path.Combine(AppContext.BaseDirectory, "config.ini");
         if (File.Exists(portable)) return portable;
 
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Blazma");
+        var appData = KnownFolder("APPDATA", Environment.SpecialFolder.ApplicationData);
+        var dir = Path.Combine(appData, "Nakhla Crosshair");
         Directory.CreateDirectory(dir);
-        return Path.Combine(dir, "config.ini");
+        var path = Path.Combine(dir, "config.ini");
+
+        if (!File.Exists(path)) MigrateLegacyConfig(appData, path);
+        return path;
+    }
+
+    /// <summary>
+    /// First run after the rename: copy the Blazma Crosshair settings over. The old
+    /// portable install folder is checked first because the 1.0 zip shipped a
+    /// config.ini next to the exe, so that is the file the old version really used.
+    /// The old files are copied, never moved or deleted. Mirrors src/Config.cpp.
+    /// </summary>
+    private static void MigrateLegacyConfig(string appData, string target)
+    {
+        var localAppData = KnownFolder("LOCALAPPDATA", Environment.SpecialFolder.LocalApplicationData);
+        string[] candidates =
+        [
+            Path.Combine(localAppData, "Programs", "Blazma Crosshair", "config.ini"),
+            Path.Combine(appData, "Blazma", "config.ini"),
+        ];
+
+        foreach (var candidate in candidates)
+        {
+            try
+            {
+                if (!File.Exists(candidate)) continue;
+                File.Copy(candidate, target, overwrite: false);
+                return;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    // The overlay reads the APPDATA / LOCALAPPDATA variables, so read the same ones
+    // here; the shell folder is only a fallback.
+    private static string KnownFolder(string variable, Environment.SpecialFolder folder)
+    {
+        var value = Environment.GetEnvironmentVariable(variable);
+        return string.IsNullOrWhiteSpace(value) ? Environment.GetFolderPath(folder) : value;
     }
 
     public CrosshairConfig Load()
@@ -108,7 +147,7 @@ public sealed class ConfigService
     public void Save(CrosshairConfig config, Language language)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("; Blazma settings");
+        sb.AppendLine("; Nakhla Crosshair settings");
         sb.AppendLine("; type = cross | dot | circle | cross_dot | circle_dot");
         sb.AppendLine("; color = 0xRRGGBB (e.g., 0x00FF00)");
         sb.AppendLine("; size = radius or half line length (1-500)");

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Blazma.ViewModels;
+namespace Nakhla.ViewModels;
 
 public abstract class ViewModelBase : INotifyPropertyChanged
 {

@@ -1,9 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Blazma.Models;
+using Nakhla.Models;
 
-namespace Blazma.Controls;
+namespace Nakhla.Controls;
 
 /// <summary>
 /// Live, pixel-faithful preview of the crosshair. The drawing here mirrors

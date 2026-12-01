@@ -1,13 +1,14 @@
-using Blazma.Models;
+using Nakhla.Models;
 
-namespace Blazma.Localization;
+namespace Nakhla.Localization;
 
 /// <summary>
 /// Every piece of user-facing text, in one object per language. Swapping the whole
 /// object and re-raising a single property is enough to retranslate the window.
 ///
-/// Fonts travel with the language: Bahnschrift carries no Arabic or CJK glyphs, so
-/// those scripts fall back to faces that Windows actually ships with coverage for.
+/// Fonts travel with the language: the bundled Readex Pro (headings) and IBM Plex
+/// Sans Arabic (body) cover Latin and Arabic; Cyrillic and CJK use faces that
+/// Windows ships with coverage for.
 /// </summary>
 public sealed class Strings
 {
@@ -53,6 +54,9 @@ public sealed class Strings
     public required Func<PresetId, string> PresetName { get; init; }
     public required Func<PresetId, string> PresetDescription { get; init; }
 
+    private const string HeadingFont = "avares://NakhlaCrosshair/Assets/Fonts#Readex Pro, Segoe UI";
+    private const string TextFont = "avares://NakhlaCrosshair/Assets/Fonts#IBM Plex Sans Arabic, Segoe UI";
+
     public static Strings For(Language language) => language switch
     {
         Language.Arabic => Arabic,
@@ -67,8 +71,8 @@ public sealed class Strings
     {
         Language = Language.English,
         IsRightToLeft = false,
-        TechFont = "Bahnschrift,Segoe UI,sans-serif",
-        BodyFont = "Inter,Segoe UI,sans-serif",
+        TechFont = HeadingFont,
+        BodyFont = TextFont,
         MonoFont = "Cascadia Mono,Consolas,monospace",
 
         Presets = "PRESETS",
@@ -134,9 +138,8 @@ public sealed class Strings
     {
         Language = Language.Arabic,
         IsRightToLeft = true,
-        // Bahnschrift has no Arabic coverage; Segoe UI ships with it on Windows.
-        TechFont = "Segoe UI,Tahoma,sans-serif",
-        BodyFont = "Segoe UI,Tahoma,sans-serif",
+        TechFont = HeadingFont,
+        BodyFont = TextFont,
         MonoFont = "Cascadia Mono,Consolas,monospace",
 
         Presets = "الأنماط الجاهزة",
@@ -203,8 +206,9 @@ public sealed class Strings
         Language = Language.Russian,
         IsRightToLeft = false,
         // Bahnschrift covers Cyrillic, so the technical voice carries over intact.
+        // Neither bundled face has Cyrillic.
         TechFont = "Bahnschrift,Segoe UI,sans-serif",
-        BodyFont = "Inter,Segoe UI,sans-serif",
+        BodyFont = "Segoe UI,sans-serif",
         MonoFont = "Cascadia Mono,Consolas,monospace",
 
         Presets = "ПРЕСЕТЫ",
@@ -270,7 +274,7 @@ public sealed class Strings
     {
         Language = Language.Chinese,
         IsRightToLeft = false,
-        // Bahnschrift and Inter carry no CJK glyphs.
+        // The bundled faces carry no CJK glyphs.
         TechFont = "Microsoft YaHei UI,Microsoft YaHei,Segoe UI,sans-serif",
         BodyFont = "Microsoft YaHei UI,Microsoft YaHei,Segoe UI,sans-serif",
         MonoFont = "Cascadia Mono,Consolas,monospace",

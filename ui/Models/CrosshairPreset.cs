@@ -1,6 +1,6 @@
 using Avalonia.Media;
 
-namespace Blazma.Models;
+namespace Nakhla.Models;
 
 public enum PresetId
 {

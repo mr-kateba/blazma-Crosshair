@@ -1,10 +1,10 @@
-﻿// Blazma - crosshair overlay for Windows 10 and Windows 11
+// Nakhla Crosshair - crosshair overlay for Windows 10 and Windows 11
 //
 // A lightweight always-on-top, click-through crosshair overlay drawn with
 // Win32 + GDI+. This process is purely the renderer: it owns the layered
 // window, the global hotkeys and config.ini. All settings UI lives in the
 // separate Avalonia app (see ui/), which edits config.ini and then sends
-// BLAZMA_CMD_RELOAD so the change appears instantly.
+// NAKHLA_CMD_RELOAD so the change appears instantly.
 
 #ifndef UNICODE
 #define UNICODE
@@ -37,7 +37,6 @@ static UINT g_commandMessage = 0;
 // Hotkey ids.
 enum {
     HK_TOGGLE = 1,
-    HK_EDIT_FILE = 2,
     HK_QUIT = 3,
     HK_SETTINGS = 4
 };
@@ -114,24 +113,25 @@ static bool fileExists(const std::wstring& path) {
     return attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_DIRECTORY);
 }
 
-// Opens the Avalonia settings app. Falls back to editing config.ini in Notepad
-// so the overlay stays configurable even if the UI has not been built.
+// Opens the Avalonia settings app that ships next to the overlay.
 static void openSettings() {
     std::wstring dir = exeDirectory();
-    const wchar_t* candidates[] = { L"\\Blazma.exe", L"\\ui\\Blazma.exe" };
-
-    for (const wchar_t* rel : candidates) {
-        std::wstring path = dir + rel;
-        if (fileExists(path)) {
-            ShellExecuteW(NULL, L"open", path.c_str(), NULL, dir.c_str(), SW_SHOWNORMAL);
-            return;
-        }
+    std::wstring path = dir + L"\\Nakhla Crosshair.exe";
+    if (fileExists(path)) {
+        ShellExecuteW(NULL, L"open", path.c_str(), NULL, dir.c_str(), SW_SHOWNORMAL);
     }
+}
 
-    if (!g_configPath.empty()) {
-        std::wstring params = L"\"" + g_configPath + L"\"";
-        ShellExecuteW(NULL, L"open", L"notepad.exe", params.c_str(), NULL, SW_SHOWNORMAL);
-    }
+// Blazma Crosshair 1.0 used a different window class and message. If its overlay
+// is still running it would draw a second crosshair and hold the hotkeys, so ask
+// it to exit (the old overlay handles this command itself) and give it a moment.
+static void closeLegacyOverlay() {
+    HWND old = FindWindowW(LEGACY_WINDOW_CLASS, NULL);
+    if (!old) return;
+    UINT msg = RegisterWindowMessageW(LEGACY_COMMAND_MESSAGE);
+    if (msg == 0) return;
+    PostMessageW(old, msg, NAKHLA_CMD_EXIT, 0);
+    for (int i = 0; i < 20 && IsWindow(old); ++i) Sleep(50);
 }
 
 static void setVisible(HWND hwnd, bool visible) {
@@ -147,20 +147,20 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
     // Commands posted by the settings UI.
     if (g_commandMessage != 0 && msg == g_commandMessage) {
         switch ((int)wParam) {
-            case BLAZMA_CMD_RELOAD:
+            case NAKHLA_CMD_RELOAD:
                 loadConfig(g_configPath, g_cfg);
                 refresh(hwnd);
                 break;
-            case BLAZMA_CMD_SHOW:
+            case NAKHLA_CMD_SHOW:
                 setVisible(hwnd, true);
                 break;
-            case BLAZMA_CMD_HIDE:
+            case NAKHLA_CMD_HIDE:
                 setVisible(hwnd, false);
                 break;
-            case BLAZMA_CMD_TOGGLE:
+            case NAKHLA_CMD_TOGGLE:
                 setVisible(hwnd, !g_visible);
                 break;
-            case BLAZMA_CMD_EXIT:
+            case NAKHLA_CMD_EXIT:
                 DestroyWindow(hwnd);
                 break;
         }
@@ -171,12 +171,6 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         switch (wParam) {
             case HK_TOGGLE:
                 setVisible(hwnd, !g_visible);
-                break;
-            case HK_EDIT_FILE:
-                if (!g_configPath.empty()) {
-                    std::wstring params = L"\"" + g_configPath + L"\"";
-                    ShellExecuteW(NULL, L"open", L"notepad.exe", params.c_str(), NULL, SW_SHOWNORMAL);
-                }
                 break;
             case HK_QUIT:
                 DestroyWindow(hwnd);
@@ -213,15 +207,17 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
 
     // A second instance would stack another topmost layered window on the first
     // and silently lose the hotkeys, which looks like the app freezing.
-    HANDLE hMutex = CreateMutexW(NULL, TRUE, BLAZMA_MUTEX);
+    HANDLE hMutex = CreateMutexW(NULL, TRUE, NAKHLA_MUTEX);
     if (hMutex && GetLastError() == ERROR_ALREADY_EXISTS) {
         MessageBoxW(NULL,
-                    L"Blazma overlay is already running.\n"
+                    L"Nakhla Crosshair is already running.\n"
                     L"Use Ctrl+Shift+M to open settings, or Ctrl+Shift+Q to close it.",
-                    L"Blazma", MB_OK | MB_ICONINFORMATION);
+                    L"Nakhla Crosshair", MB_OK | MB_ICONINFORMATION);
         CloseHandle(hMutex);
         return 0;
     }
+
+    closeLegacyOverlay();
 
     Gdiplus::GdiplusStartupInput gdiInput;
     Gdiplus::GdiplusStartup(&g_gdiplusToken, &gdiInput, NULL);
@@ -231,17 +227,17 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
         saveConfig(g_configPath, g_cfg);
     }
 
-    g_commandMessage = RegisterWindowMessageW(BLAZMA_COMMAND_MESSAGE);
+    g_commandMessage = RegisterWindowMessageW(NAKHLA_COMMAND_MESSAGE);
 
     WNDCLASSEXW wc = {};
     wc.cbSize = sizeof(WNDCLASSEXW);
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInstance;
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wc.lpszClassName = BLAZMA_WINDOW_CLASS;
+    wc.lpszClassName = NAKHLA_WINDOW_CLASS;
 
     if (!RegisterClassExW(&wc)) {
-        MessageBoxW(NULL, L"Failed to register window class.", L"Blazma", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, L"Failed to register window class.", L"Nakhla Crosshair", MB_OK | MB_ICONERROR);
         return 1;
     }
 
@@ -253,14 +249,14 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
 
     HWND hwnd = CreateWindowExW(
         WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_TRANSPARENT,
-        BLAZMA_WINDOW_CLASS,
-        L"Blazma",
+        NAKHLA_WINDOW_CLASS,
+        L"Nakhla Crosshair",
         WS_POPUP,
         x, y, winSize, winSize,
         NULL, NULL, hInstance, NULL);
 
     if (!hwnd) {
-        MessageBoxW(NULL, L"Failed to create overlay window.", L"Blazma", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, L"Failed to create overlay window.", L"Nakhla Crosshair", MB_OK | MB_ICONERROR);
         return 1;
     }
 
@@ -272,20 +268,18 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
     // you are typing in and any stray press closes the overlay.
     const UINT mods = MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT;
     BOOL okToggle   = RegisterHotKey(hwnd, HK_TOGGLE, mods, 'C');
-    BOOL okEditFile = RegisterHotKey(hwnd, HK_EDIT_FILE, mods, 'S');
     BOOL okQuit     = RegisterHotKey(hwnd, HK_QUIT, mods, 'Q');
     BOOL okSettings = RegisterHotKey(hwnd, HK_SETTINGS, mods, 'M');
 
     // A hotkey already owned by another app fails silently, leaving the overlay
     // with no visible way to control or close it.
-    if (!okToggle || !okEditFile || !okQuit || !okSettings) {
+    if (!okToggle || !okQuit || !okSettings) {
         std::wstring warn = L"Some hotkeys are already in use by another program and will not work:\n\n";
         if (!okToggle)   warn += L"  Ctrl+Shift+C  (show / hide)\n";
         if (!okSettings) warn += L"  Ctrl+Shift+M  (settings)\n";
-        if (!okEditFile) warn += L"  Ctrl+Shift+S  (edit config.ini)\n";
         if (!okQuit)     warn += L"  Ctrl+Shift+Q  (exit)\n";
         warn += L"\nYou can always close the overlay from Task Manager.";
-        MessageBoxW(NULL, warn.c_str(), L"Blazma", MB_OK | MB_ICONWARNING);
+        MessageBoxW(NULL, warn.c_str(), L"Nakhla Crosshair", MB_OK | MB_ICONWARNING);
     }
 
     MSG msg;
@@ -295,7 +289,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int) {
     }
 
     UnregisterHotKey(hwnd, HK_TOGGLE);
-    UnregisterHotKey(hwnd, HK_EDIT_FILE);
     UnregisterHotKey(hwnd, HK_QUIT);
     UnregisterHotKey(hwnd, HK_SETTINGS);
 

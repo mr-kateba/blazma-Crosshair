@@ -9,20 +9,22 @@
     <!-- Required by the LibraryImport source generator used for the Win32 calls. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
-    <AssemblyName>Blazma</AssemblyName>
-    <RootNamespace>Blazma</RootNamespace>
+    <!-- build.ps1 renames the published NakhlaCrosshair.exe to "Nakhla Crosshair.exe";
+         the assembly name stays space-free so avares:// URIs keep working. -->
+    <AssemblyName>NakhlaCrosshair</AssemblyName>
+    <RootNamespace>Nakhla</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>../assets/blazma.ico</ApplicationIcon>
+    <ApplicationIcon>../assets/nakhla-crosshair.ico</ApplicationIcon>
 
     <!-- Shown in Windows file properties and by Steam's binary inspection. -->
-    <Product>Blazma</Product>
-    <AssemblyTitle>Blazma</AssemblyTitle>
-    <Company>Blazma</Company>
-    <Description>Blazma crosshair overlay</Description>
-    <Copyright>Copyright (C) 2026 Blazma</Copyright>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.0</FileVersion>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Product>Nakhla Crosshair</Product>
+    <AssemblyTitle>Nakhla Crosshair</AssemblyTitle>
+    <Company>Nakhla</Company>
+    <Description>Nakhla Crosshair settings</Description>
+    <Copyright>Copyright (C) 2026 Nakhla</Copyright>
+    <Version>1.1.0</Version>
+    <FileVersion>1.1.0.0</FileVersion>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
 
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
@@ -39,14 +41,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="../assets/blazma.ico" Link="Assets/blazma.ico" />
+    <AvaloniaResource Include="../assets/nakhla-crosshair.ico" Link="Assets/nakhla-crosshair.ico" />
+    <AvaloniaResource Include="Assets/logo-64.png" />
+    <!-- Readex Pro (headings) and IBM Plex Sans Arabic (body), both SIL OFL 1.1. -->
+    <AvaloniaResource Include="Assets/Fonts/*.ttf" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.1" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.1" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.1" />
   </ItemGroup>
 

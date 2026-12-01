@@ -1,11 +1,11 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Blazma.Services;
-using Blazma.ViewModels;
-using Blazma.Views;
+using Nakhla.Services;
+using Nakhla.ViewModels;
+using Nakhla.Views;
 
-namespace Blazma;
+namespace Nakhla;
 
 public partial class App : Application
 {
@@ -15,6 +15,8 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            OverlayService.CloseLegacyOverlay();
+
             var viewModel = new MainViewModel(new ConfigService(), new OverlayService());
 
             desktop.MainWindow = new MainWindow { DataContext = viewModel };

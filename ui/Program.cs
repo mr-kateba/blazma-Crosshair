@@ -1,6 +1,6 @@
 using Avalonia;
 
-namespace Blazma;
+namespace Nakhla;
 
 internal static class Program
 {
@@ -12,6 +12,5 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .WithInterFont()
             .LogToTrace();
 }

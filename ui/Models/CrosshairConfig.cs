@@ -1,6 +1,6 @@
 using Avalonia.Media;
 
-namespace Blazma.Models;
+namespace Nakhla.Models;
 
 /// <summary>Shape kinds. Must stay in sync with CrosshairType in src/Config.h.</summary>
 public enum CrosshairType

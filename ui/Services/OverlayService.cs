@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace Blazma.Services;
+namespace Nakhla.Services;
 
-/// <summary>Commands understood by the overlay. Mirrors CrosshairCommand in src/Ipc.h.</summary>
+/// <summary>Commands understood by the overlay. Mirrors NakhlaCommand in src/Ipc.h.</summary>
 public enum OverlayCommand
 {
     Reload = 0,
@@ -14,22 +14,43 @@ public enum OverlayCommand
 }
 
 /// <summary>
-/// Talks to the running BlazmaOverlay.exe. The overlay is located by its window
+/// Talks to the running NakhlaOverlay.exe. The overlay is located by its window
 /// class and driven with a registered window message, so no extra plumbing (pipes,
 /// sockets, files beyond config.ini) is needed.
 /// </summary>
 public sealed partial class OverlayService
 {
     // Must match src/Ipc.h.
-    private const string WindowClass = "BlazmaOverlay";
-    private const string CommandMessage = "Blazma.Command";
-    private const string OverlayExeName = "BlazmaOverlay.exe";
+    private const string WindowClass = "NakhlaCrosshairOverlay";
+    private const string CommandMessage = "Nakhla.Crosshair.Command";
+    private const string OverlayExeName = "NakhlaOverlay.exe";
+
+    // Blazma Crosshair 1.0 (LEGACY_* in src/Ipc.h).
+    private const string LegacyWindowClass = "BlazmaOverlay";
+    private const string LegacyCommandMessage = "Blazma.Command";
 
     private readonly uint _commandId;
 
     public OverlayService()
     {
         _commandId = RegisterWindowMessageW(CommandMessage);
+    }
+
+    /// <summary>
+    /// Asks an overlay left running by Blazma Crosshair 1.0 to exit. It uses the old
+    /// window class and message, so this UI could not drive it and it would draw a
+    /// second crosshair next to the new one.
+    /// </summary>
+    public static void CloseLegacyOverlay()
+    {
+        var hwnd = FindWindowW(LegacyWindowClass, null);
+        if (hwnd == IntPtr.Zero) return;
+
+        var id = RegisterWindowMessageW(LegacyCommandMessage);
+        if (id == 0) return;
+
+        PostMessageW(hwnd, id, (IntPtr)(int)OverlayCommand.Exit, IntPtr.Zero);
+        for (var i = 0; i < 20 && IsWindow(hwnd); i++) Thread.Sleep(50);
     }
 
     public bool IsRunning => FindOverlayWindow() != IntPtr.Zero;
@@ -68,6 +89,10 @@ public sealed partial class OverlayService
 
     [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial uint RegisterWindowMessageW(string lpString);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindow(IntPtr hWnd);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

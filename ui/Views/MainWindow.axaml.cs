@@ -3,9 +3,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Blazma.ViewModels;
+using Nakhla.ViewModels;
 
-namespace Blazma.Views;
+namespace Nakhla.Views;
 
 public partial class MainWindow : Window
 {

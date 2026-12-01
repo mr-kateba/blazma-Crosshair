@@ -1,4 +1,4 @@
-namespace Blazma.Localization;
+namespace Nakhla.Localization;
 
 public enum Language
 {

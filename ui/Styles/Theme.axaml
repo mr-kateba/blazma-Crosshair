@@ -1,4 +1,4 @@
-﻿<Styles xmlns="https://github.com/avaloniaui"
+<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!-- Section heading: tracked-out technical caps, the instrument-panel voice. -->
@@ -6,8 +6,8 @@
     <Setter Property="FontFamily" Value="{DynamicResource TechFont}" />
     <Setter Property="FontSize" Value="11" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="LetterSpacing" Value="1.8" />
-    <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+    <Setter Property="Foreground" Value="{StaticResource GraphiteBrush}" />
   </Style>
 
   <Style Selector="TextBlock.label">
@@ -21,7 +21,7 @@
   <Style Selector="TextBlock.readout">
     <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="HorizontalAlignment" Value="Right" />
   </Style>
@@ -33,17 +33,17 @@
   </Style>
 
   <Style Selector="TextBlock.wordmark">
-    <Setter Property="FontFamily" Value="{DynamicResource BodyFont}" />
+    <Setter Property="FontFamily" Value="{DynamicResource TechFont}" />
     <Setter Property="FontSize" Value="14" />
-    <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource ChalkBrush}" />
   </Style>
 
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{StaticResource PanelBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource RuleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="CornerRadius" Value="4" />
   </Style>
 
   <Style Selector="Border.rule">
@@ -52,15 +52,15 @@
   </Style>
 
   <!--
-    Blazma Boost's key: dark fill with a thin light outline, a lighter fill under the
-    mouse, solid orange with a light rim while pressed or selected. Preset, ghost, zoom
-    and language buttons all share it so every button in the window reads as a key.
+    Keys: raised fill, 1px strong line, hover fill under the mouse. The checked
+    zoom / language key keeps the raised fill and gets a yellow edge; only a
+    pressed key flashes solid yellow.
   -->
   <Style Selector="Button.preset, Button.ghost, ToggleButton.zoom, ToggleButton.lang">
-    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+    <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource KeyOutlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="2" />
     <Setter Property="FontFamily" Value="{DynamicResource BodyFont}" />
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{StaticResource ChalkBrush}" />
@@ -80,10 +80,16 @@
     <Setter Property="TextElement.Foreground" Value="{StaticResource ChalkBrush}" />
   </Style>
 
-  <Style Selector="Button.preset:pressed /template/ ContentPresenter, Button.ghost:pressed /template/ ContentPresenter, ToggleButton.zoom:pressed /template/ ContentPresenter, ToggleButton.lang:pressed /template/ ContentPresenter, ToggleButton.zoom:checked /template/ ContentPresenter, ToggleButton.lang:checked /template/ ContentPresenter">
+  <Style Selector="Button.preset:pressed /template/ ContentPresenter, Button.ghost:pressed /template/ ContentPresenter, ToggleButton.zoom:pressed /template/ ContentPresenter, ToggleButton.lang:pressed /template/ ContentPresenter">
     <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentRimBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
     <Setter Property="TextElement.Foreground" Value="{StaticResource OnAccentBrush}" />
+  </Style>
+
+  <Style Selector="ToggleButton.zoom:checked /template/ ContentPresenter, ToggleButton.lang:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource ChalkBrush}" />
   </Style>
 
   <Style Selector="Button.preset">
@@ -107,12 +113,12 @@
     <Setter Property="MinWidth" Value="0" />
   </Style>
 
-  <!-- Primary action: the solid orange button of the Blazma apps. -->
+  <!-- Primary action: the one solid yellow button on the screen. -->
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{StaticResource AccentBrush}" />
     <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="2" />
     <Setter Property="Padding" Value="16,9" />
     <Setter Property="FontFamily" Value="{DynamicResource BodyFont}" />
     <Setter Property="FontSize" Value="12" />
@@ -150,34 +156,28 @@
   </Style>
 
   <Style Selector="Button.close:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#D13438" />
-    <Setter Property="TextElement.Foreground" Value="#FFFFFF" />
+    <Setter Property="Background" Value="{StaticResource BadBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource OnAccentBrush}" />
   </Style>
 
-  <!-- Colour swatch. Scales up slightly on hover rather than changing colour. -->
+  <!-- Colour swatch. The edge lightens on hover; nothing moves. -->
   <Style Selector="Button.swatch">
     <Setter Property="Width" Value="26" />
     <Setter Property="Height" Value="26" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{StaticResource KeyOutlineBrush}" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="RenderTransform" Value="scale(1)" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" />
-      </Transitions>
-    </Setter>
+    <Setter Property="CornerRadius" Value="2" />
   </Style>
 
-  <Style Selector="Button.swatch:pointerover">
-    <Setter Property="RenderTransform" Value="scale(1.15)" />
+  <Style Selector="Button.swatch:pointerover /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource ChalkBrush}" />
   </Style>
 
   <Style Selector="ComboBox">
     <Setter Property="FontFamily" Value="{DynamicResource BodyFont}" />
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="2" />
     <Setter Property="Background" Value="{StaticResource PanelBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource KeyOutlineBrush}" />
   </Style>

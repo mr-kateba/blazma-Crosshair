@@ -43,11 +43,18 @@ std::wstring exeDir() {
     return pos == std::wstring::npos ? L"" : s.substr(0, pos);
 }
 
+std::wstring envVar(const wchar_t* name) {
+    wchar_t buf[MAX_PATH];
+    DWORD n = GetEnvironmentVariableW(name, buf, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return L"";
+    return std::wstring(buf, n);
+}
+
 void writeFile(const std::wstring& path, const Config& c) {
     std::wofstream f(path.c_str());
     if (!f.is_open()) return;
 
-    f << L"; Crosshair Overlay Settings\n";
+    f << L"; Nakhla Crosshair settings\n";
     f << L"; type = cross | dot | circle | cross_dot | circle_dot\n";
     f << L"; color = 0xRRGGBB (e.g., 0x00FF00)\n";
     f << L"; size = radius or half line length (1-500)\n";
@@ -123,13 +130,28 @@ std::wstring resolveConfigPath() {
 
     // Installed mode: an install directory such as Program Files or a Steam library
     // is not writable, so settings have to live under %APPDATA%.
-    wchar_t appData[MAX_PATH];
-    DWORD n = GetEnvironmentVariableW(L"APPDATA", appData, MAX_PATH);
-    if (n == 0 || n >= MAX_PATH) return local;
+    std::wstring appData = envVar(L"APPDATA");
+    if (appData.empty()) return local;
 
-    std::wstring dir = std::wstring(appData, n) + L"\\" + BLAZMA_APPDATA_FOLDER;
+    std::wstring dir = appData + L"\\" + NAKHLA_APPDATA_FOLDER;
     CreateDirectoryW(dir.c_str(), NULL);
-    return dir + L"\\config.ini";
+    std::wstring path = dir + L"\\config.ini";
+
+    // First run after the rename: carry the Blazma Crosshair settings over. The old
+    // portable install folder is checked first because the old zip shipped a
+    // config.ini next to the exe, so that is the file the old version really used.
+    // The old files are copied, never moved or deleted.
+    if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        std::wstring candidates[2];
+        std::wstring localAppData = envVar(L"LOCALAPPDATA");
+        if (!localAppData.empty())
+            candidates[0] = localAppData + L"\\" + LEGACY_INSTALL_FOLDER + L"\\config.ini";
+        candidates[1] = appData + L"\\" + LEGACY_APPDATA_FOLDER + L"\\config.ini";
+        for (const auto& c : candidates) {
+            if (!c.empty() && CopyFileW(c.c_str(), path.c_str(), TRUE)) break;
+        }
+    }
+    return path;
 }
 
 bool loadConfig(const std::wstring& path, Config& out) {

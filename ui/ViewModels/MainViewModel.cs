@@ -1,11 +1,11 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Blazma.Localization;
-using Blazma.Models;
-using Blazma.Services;
+using Nakhla.Localization;
+using Nakhla.Models;
+using Nakhla.Services;
 
-namespace Blazma.ViewModels;
+namespace Nakhla.ViewModels;
 
 /// <summary>
 /// An entry in the shape picker. Identity is the shape alone: switching language

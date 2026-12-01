@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Blazma.ViewModels;
+namespace Nakhla.ViewModels;
 
 /// <summary>Minimal ICommand so the project does not need a full MVVM framework.</summary>
 public sealed class RelayCommand : ICommand

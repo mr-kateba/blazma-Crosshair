@@ -1,0 +1,38 @@
+// Icon, manifest and version metadata for NakhlaOverlay.exe.
+// Without a version block Windows shows blank fields in file properties, which
+// looks unfinished to anyone inspecting a downloaded binary.
+
+#include <windows.h>
+
+1 ICON "../assets/nakhla-crosshair.ico"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "Nakhla.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     1,1,0,0
+PRODUCTVERSION  1,1,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "Nakhla"
+            VALUE "FileDescription",  "Nakhla Crosshair overlay"
+            VALUE "FileVersion",      "1.1.0.0"
+            VALUE "InternalName",     "NakhlaOverlay"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Nakhla"
+            VALUE "OriginalFilename", "NakhlaOverlay.exe"
+            VALUE "ProductName",      "Nakhla Crosshair"
+            VALUE "ProductVersion",   "1.1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
